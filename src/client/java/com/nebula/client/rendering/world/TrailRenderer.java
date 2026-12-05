@@ -2,6 +2,8 @@ package com.nebula.client.rendering.world;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -18,7 +20,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /** Builds the motion-trail ribbon on the CPU each frame and draws it in one additive call. */
 public final class TrailRenderer implements AutoCloseable {
@@ -33,7 +35,7 @@ public final class TrailRenderer implements AutoCloseable {
 		if (count < 2 || target.getColorTextureView() == null) {
 			return;
 		}
-		BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+		BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 		for (int i = 0; i < count - 1; i++) {
 			int c0 = ColorUtil.fade(ColorUtil.mix(headColor, tailColor, ages[i]), opacity);
 			int c1 = ColorUtil.fade(ColorUtil.mix(headColor, tailColor, ages[i + 1]), opacity);
@@ -46,19 +48,19 @@ public final class TrailRenderer implements AutoCloseable {
 			if (mesh == null) {
 				return;
 			}
-			GpuBuffer vertices = DefaultVertexFormat.POSITION_TEX_COLOR.uploadImmediateVertexBuffer(mesh.vertexBuffer());
-			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+			GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "Nebula trail vertices", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
+			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 			int indexCount = mesh.drawState().indexCount();
 			GpuBufferSlice transform = RenderSystem.getDynamicUniforms()
-				.writeTransform(view, new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
-			try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Nebula trail",
-				target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+				.writeTransform(new Matrix4f(view), new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
+			try (vertices; RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Nebula trail",
+				target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
 				pass.setPipeline(NebulaPipelines.TRAIL);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("DynamicTransforms", transform);
-				pass.setVertexBuffer(0, vertices);
+				pass.setVertexBuffer(0, vertices.slice());
 				pass.setIndexBuffer(indices.getBuffer(indexCount), indices.type());
-				pass.drawIndexed(0, 0, indexCount, 1);
+				pass.drawIndexed(0, 0, indexCount, 1, 0);
 			}
 		}
 	}

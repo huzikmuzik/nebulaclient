@@ -17,7 +17,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.rendering.ShapeElement;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -67,7 +67,7 @@ public final class ClickGui extends Screen {
 			setCategory(Category.INTERFACE);
 			select(ClientManager.get().modules().themeEditor);
 		});
-		CategoryTab layoutTab = new CategoryTab("HUD Layout", CategoryTab.Icon.LAYOUT, () -> minecraft.setScreen(new HudEditorScreen(this)));
+		CategoryTab layoutTab = new CategoryTab("HUD Layout", CategoryTab.Icon.LAYOUT, () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
 		CategoryTab saveTab = new CategoryTab("Save config", CategoryTab.Icon.SAVE, () -> ClientManager.get().config().save());
 		resetTab = new CategoryTab("Reset all", CategoryTab.Icon.GRID, this::reset);
 		sidebar = new SidebarPanel(navigation, List.of(themeTab, layoutTab), List.of(saveTab, resetTab));
@@ -102,7 +102,7 @@ public final class ClickGui extends Screen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		// The window draws its own blurred backdrop; vanilla's menu blur would blur twice.
 	}
 
@@ -115,11 +115,11 @@ public final class ClickGui extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		GuiSettings gs = ClientManager.get().modules().guiSettings;
 		float o = open.update(closing ? 0 : 1);
 		if (closing && o < 0.02F) {
-			minecraft.setScreen(null);
+			minecraft.gui.setScreen(null);
 			return;
 		}
 		float ease = Animation.easeOutCubic(o);
@@ -144,7 +144,7 @@ public final class ClickGui extends Screen {
 		}
 	}
 
-	private void renderWindow(GuiGraphics g, Theme t, double mx, double my) {
+	private void renderWindow(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float r = Math.max(8, t.radius() + 6);
 		GlowRenderer.glow(g, wx, wy, WIDTH, HEIGHT, r, 40, t.accent(), 0.22F * t.glow());
 		Style.panel(g, t, wx, wy, WIDTH, HEIGHT, r, 1, true);

@@ -8,7 +8,7 @@ import com.nebula.client.modules.Category;
 import com.nebula.client.modules.Module;
 import com.nebula.client.rendering.RenderUtils;
 import com.nebula.client.rendering.RenderUtils.NFont;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -51,7 +51,7 @@ public final class ModuleListPanel extends Panel {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		if (dirty) {
 			visible.clear();
 			for (Module m : ClientManager.get().modules().search(category, query)) {

@@ -4,12 +4,15 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.joml.Vector4f;
 import org.joml.Vector4fc;
 
+import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 
 /** Draws one full-screen sky pass; shader parameters travel in the dynamic transform block. */
 public final class SkyPass {
@@ -20,13 +23,14 @@ public final class SkyPass {
 		if (f.target().getColorTextureView() == null || f.target().getDepthTextureView() == null) {
 			return;
 		}
-		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(f.view(), modulator, offset, colors);
+		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(f.view()), new Vector4f(modulator),
+			new Vector3f(offset), new Matrix4f(colors));
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Nebula " + pipeline.getLocation().getPath(),
-			f.target().getColorTextureView(), OptionalInt.empty(), f.target().getDepthTextureView(), OptionalDouble.empty())) {
+			f.target().getColorTextureView(), Optional.empty(), f.target().getDepthTextureView(), OptionalDouble.empty())) {
 			pass.setPipeline(pipeline);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("DynamicTransforms", transform);
-			pass.draw(0, 3);
+			pass.draw(0, 3, 0, 1);
 		}
 	}
 

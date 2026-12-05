@@ -11,7 +11,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -109,12 +109,12 @@ public final class DiegeticHud extends Module {
 
     private boolean peeking() {
         Minecraft mc = Minecraft.getInstance();
-        return peekKey.isBound() && mc.screen == null && GLFW.glfwGetKey(mc.getWindow().handle(), peekKey.key()) == GLFW.GLFW_PRESS;
+        return peekKey.isBound() && mc.gui.screen() == null && GLFW.glfwGetKey(mc.getWindow().handle(), peekKey.key()) == GLFW.GLFW_PRESS;
     }
 
     private boolean forced(Group g, LocalPlayer p) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof ChatScreen || peeking()) {
+        if (mc.gui.screen() instanceof ChatScreen || peeking()) {
             return true;
         }
         return switch (g) {
@@ -138,10 +138,10 @@ public final class DiegeticHud extends Module {
         return anim.get(g).update(visible ? 1F : 0F);
     }
 
-    public void renderOverlay(GuiGraphics g) {
+    public void renderOverlay(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
-        if (p == null || mc.options.hideGui) {
+        if (p == null || mc.gui.hud.isHidden()) {
             return;
         }
         int w = g.guiWidth(), h = g.guiHeight();

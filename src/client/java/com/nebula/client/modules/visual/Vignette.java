@@ -11,7 +11,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 /** Cinematic screen-edge vignette (gaussian SDF falloff) with an optional low-health pulse. */
@@ -31,10 +31,10 @@ public final class Vignette extends Module {
 		super("vignette", "Vignette", "Soft cinematic screen edges, red pulse at low health", Category.INTERFACE);
 	}
 
-	public void render(GuiGraphics g) {
+	public void render(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
-		if (p == null || mc.options.hideGui) {
+		if (p == null || mc.gui.hud.isHidden()) {
 			return;
 		}
 		int c = switch (tint.get()) {
@@ -54,7 +54,7 @@ public final class Vignette extends Module {
 	}
 
 	/** Four huge soft rectangles just outside the screen; their gaussian tails fade inwards. */
-	private static void edges(GuiGraphics g, int color, float alpha, float softness) {
+	private static void edges(GuiGraphicsExtractor g, int color, float alpha, float softness) {
 		int w = g.guiWidth(), h = g.guiHeight();
 		int c = ColorUtil.withAlpha(color, alpha);
 		float intensity = 2; // the tail is 50% at the shape edge, so double it to reach full strength at the border

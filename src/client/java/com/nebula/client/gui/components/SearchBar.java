@@ -6,7 +6,7 @@ import com.nebula.client.rendering.RenderUtils.NFont;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.lwjgl.glfw.GLFW;
 
 /** Single-line text field used to filter modules. Typing anywhere in the GUI focuses it. */
@@ -33,7 +33,7 @@ public final class SearchBar extends UiComponent {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = updateHover(mx, my);
 		float f = focus.update(focused ? 1 : 0);
 		RoundedRenderer.rect(g, x, y, w, h, h / 2, ColorUtil.withAlpha(ColorUtil.mix(t.panel(), 0xFFFFFFFF, 0.06F + 0.04F * hv), 0.9F), 1,

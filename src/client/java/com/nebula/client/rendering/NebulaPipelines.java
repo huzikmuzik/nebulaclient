@@ -1,99 +1,107 @@
 package com.nebula.client.rendering;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.nebula.client.NebulaClient;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
 /** All custom GPU pipelines and the vertex format used by the SDF shape engine. */
 public final class NebulaPipelines {
-	public static final VertexFormatElement RECT_DATA = registerElement(VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, 4);
-	public static final VertexFormatElement BORDER_COLOR = registerElement(VertexFormatElement.Type.UBYTE, VertexFormatElement.Usage.COLOR, 4);
-	public static final VertexFormatElement SHAPE_PARAMS = registerElement(VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, 4);
-
-	public static final VertexFormat SHAPE_FORMAT = VertexFormat.builder()
-		.add("Position", VertexFormatElement.POSITION)
-		.add("Color", VertexFormatElement.COLOR)
-		.add("UV0", VertexFormatElement.UV0)
-		.add("RectData", RECT_DATA)
-		.add("BorderColor", BORDER_COLOR)
-		.add("ShapeParams", SHAPE_PARAMS)
+	public static final VertexFormat SHAPE_FORMAT = VertexFormat.builder(0)
+		.addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT)
+		.addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM)
+		.addAttribute(DefaultVertexFormat.UV0_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
+		.addAttribute("RectData", GpuFormat.RGBA32_FLOAT)
+		.addAttribute("BorderColor", GpuFormat.RGBA8_UNORM)
+		.addAttribute("ShapeParams", GpuFormat.RGBA32_FLOAT)
 		.build();
+	public static final VertexFormat EMPTY_FORMAT = VertexFormat.builder(0).build();
+	private static final BindGroupLayout BLUR_CONFIG_LAYOUT = BindGroupLayout.builder()
+		.withUniform("BlurConfig", UniformType.UNIFORM_BUFFER)
+		.build();
+	public static final VertexFormatElement RECT_DATA = SHAPE_FORMAT.getElement("RectData");
+	public static final VertexFormatElement BORDER_COLOR = SHAPE_FORMAT.getElement("BorderColor");
+	public static final VertexFormatElement SHAPE_PARAMS = SHAPE_FORMAT.getElement("ShapeParams");
 
-	public static final RenderPipeline SHAPE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+	public static final RenderPipeline SHAPE = RenderPipeline.builder()
+		.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 		.withLocation(id("pipeline/shape"))
 		.withVertexShader(id("core/shape"))
 		.withFragmentShader(id("core/shape"))
-		.withBlend(BlendFunction.TRANSLUCENT)
-		.withVertexFormat(SHAPE_FORMAT, VertexFormat.Mode.QUADS)
-		.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+		.withVertexBinding(0, SHAPE_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
 		.build();
 
-	public static final RenderPipeline GLASS = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+	public static final RenderPipeline GLASS = RenderPipeline.builder()
+		.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+		.withBindGroupLayout(BindGroupLayouts.GLOBALS)
 		.withLocation(id("pipeline/glass"))
 		.withVertexShader(id("core/shape"))
 		.withFragmentShader(id("core/glass"))
-		.withSampler("Sampler0")
-		.withBlend(BlendFunction.TRANSLUCENT)
-		.withVertexFormat(SHAPE_FORMAT, VertexFormat.Mode.QUADS)
-		.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+		.withVertexBinding(0, SHAPE_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
 		.build();
 
 	public static final RenderPipeline GAUSSIAN = post("gaussian", true).build();
 	public static final RenderPipeline DOWNSAMPLE = post("downsample", false).build();
-	public static final RenderPipeline COMPOSITE_ADD = post("composite", true).withBlend(BlendFunction.ADDITIVE).build();
+	public static final RenderPipeline COMPOSITE_ADD = post("composite", true).withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE)).build();
 	/** Soft-knee bright pass feeding the whole-frame world bloom. Radius = threshold. */
 	public static final RenderPipeline BRIGHTPASS = post("brightpass", true).build();
 
-	public static final RenderPipeline ORB = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+	public static final RenderPipeline ORB = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 		.withLocation(id("pipeline/orb"))
 		.withVertexShader(id("core/orb"))
 		.withFragmentShader(id("core/orb"))
-		.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLES)
-		.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-		.withDepthWrite(true)
+		.withVertexBinding(0, DefaultVertexFormat.POSITION).withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+		.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
 		.withCull(false)
 		.build();
 
 	/** Same shading, rendered into the emissive buffer against the scene depth without writing it. */
-	public static final RenderPipeline ORB_EMISSIVE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+	public static final RenderPipeline ORB_EMISSIVE = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 		.withLocation(id("pipeline/orb_emissive"))
 		.withVertexShader(id("core/orb"))
 		.withFragmentShader(id("core/orb"))
-		.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLES)
-		.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-		.withDepthWrite(false)
+		.withVertexBinding(0, DefaultVertexFormat.POSITION).withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+		.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
 		.withCull(false)
 		.build();
 
-	public static final RenderPipeline ORB_HALO = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+	public static final RenderPipeline ORB_HALO = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 		.withLocation(id("pipeline/orb_halo"))
 		.withVertexShader(id("core/orb_halo"))
 		.withFragmentShader(id("core/orb_halo"))
-		.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
-		.withBlend(BlendFunction.ADDITIVE)
-		.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-		.withDepthWrite(false)
+		.withVertexBinding(0, DefaultVertexFormat.POSITION).withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+		.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
 		.withCull(false)
 		.build();
 
-	public static final RenderPipeline TRAIL = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+	public static final RenderPipeline TRAIL = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 		.withLocation(id("pipeline/trail"))
 		.withVertexShader(id("core/trail"))
 		.withFragmentShader(id("core/trail"))
-		.withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-		.withBlend(BlendFunction.ADDITIVE)
-		.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-		.withDepthWrite(false)
+		.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+		.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
 		.withCull(false)
 		.build();
 
@@ -112,14 +120,13 @@ public final class NebulaPipelines {
 	public static final RenderPipeline WINGS = glowQuad("wings");
 
 	/** Fresnel shield bubble over sphere geometry (reuses the orb vertex shader). */
-	public static final RenderPipeline SHIELD = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+	public static final RenderPipeline SHIELD = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 			.withLocation(id("pipeline/shield"))
 			.withVertexShader(id("core/orb"))
 			.withFragmentShader(id("core/shield"))
-			.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLES)
-			.withBlend(BlendFunction.ADDITIVE)
-			.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-			.withDepthWrite(false)
+			.withVertexBinding(0, DefaultVertexFormat.POSITION).withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+			.withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+			.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
 			.withCull(false)
 			.build();
 
@@ -127,27 +134,28 @@ public final class NebulaPipelines {
 		GLOW_RING, GLOW_SPARK, BLOCK_GLOW, SKY, AURORA, CELESTIAL, WINGS, SHIELD);
 
 	private static RenderPipeline skyPass(String fragment, BlendFunction blend) {
-		return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+		return RenderPipeline.builder()
+			.withBindGroupLayout(BindGroupLayouts.GLOBALS)
+			.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+			.withBindGroupLayout(BindGroupLayouts.FOG)
 			.withLocation(id("pipeline/" + fragment))
 			.withVertexShader(id("core/sky"))
 			.withFragmentShader(id("core/" + fragment))
-			.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-			.withBlend(blend)
-			.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-			.withDepthWrite(false)
+			.withVertexBinding(0, EMPTY_FORMAT).withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+			.withColorTargetState(new ColorTargetState(blend))
+			.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
 			.withCull(false)
 			.build();
 	}
 
 	private static RenderPipeline glowQuad(String name) {
-		return RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+		return RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
 			.withLocation(id("pipeline/" + name))
 			.withVertexShader(id("core/trail"))
 			.withFragmentShader(id("core/" + name))
-			.withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-			.withBlend(BlendFunction.ADDITIVE)
-			.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-			.withDepthWrite(false)
+			.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS)
+			.withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+			.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
 			.withCull(false)
 			.build();
 	}
@@ -162,7 +170,7 @@ public final class NebulaPipelines {
 	 * Must only run after the resource reload, otherwise shader sources are not available yet.
 	 */
 	public static void verifyOnce() {
-		if (verified || net.minecraft.client.Minecraft.getInstance().getOverlay() != null) {
+		if (verified || Minecraft.getInstance().gui.overlay() != null) {
 			return;
 		}
 		verified = true;
@@ -182,12 +190,11 @@ public final class NebulaPipelines {
 			.withLocation(id("pipeline/post_" + name))
 			.withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
 			.withFragmentShader(id("post/" + name))
-			.withSampler("InSampler")
-			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-			.withDepthWrite(false)
-			.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
+			.withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+			.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+			.withVertexBinding(0, EMPTY_FORMAT).withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
 		if (configUniform) {
-			builder.withUniform("BlurConfig", UniformType.UNIFORM_BUFFER);
+			builder.withBindGroupLayout(BLUR_CONFIG_LAYOUT);
 		}
 		return builder;
 	}
@@ -196,13 +203,4 @@ public final class NebulaPipelines {
 		return Identifier.fromNamespaceAndPath(NebulaClient.MOD_ID, path);
 	}
 
-	/** Other mods (e.g. shader loaders) also register elements, so take the highest free slot instead of a fixed id. */
-	private static VertexFormatElement registerElement(VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
-		for (int id = VertexFormatElement.MAX_COUNT - 1; id > 6; id--) {
-			if (VertexFormatElement.byId(id) == null) {
-				return VertexFormatElement.register(id, 0, type, usage, count);
-			}
-		}
-		throw new IllegalStateException("No free vertex format element slot for Nebula");
-	}
 }

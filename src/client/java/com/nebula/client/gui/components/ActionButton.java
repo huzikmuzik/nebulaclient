@@ -7,7 +7,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.settings.ActionSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class ActionButton extends SettingComponent<ActionSetting> {
 	private final Animation press = new Animation(12);
@@ -17,7 +17,7 @@ public final class ActionButton extends SettingComponent<ActionSetting> {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = updateHover(mx, my);
 		float p = press.update(0);
 		float inset = p * 1.5F;

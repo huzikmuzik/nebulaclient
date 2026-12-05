@@ -13,7 +13,7 @@ import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
@@ -117,7 +117,7 @@ public final class PotionHud extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			update(preview);
 			if (entries.isEmpty() && !preview) {
 				return;

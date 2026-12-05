@@ -1,6 +1,6 @@
 package com.nebula.client.rendering;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 
 /**
@@ -12,7 +12,7 @@ public final class ScreenFx {
     }
 
     /** dst = dst * colour (colour grading, depth darkening). Corners: top colour / bottom colour. */
-    public static void multiply(GuiGraphics g, float x, float y, float w, float h, int top, int bottom) {
+    public static void multiply(GuiGraphicsExtractor g, float x, float y, float w, float h, int top, int bottom) {
         ShapeElement.builder(x, y, w, h)
             .pipeline(NebulaPipelines.SHAPE_MULTIPLY, TextureSetup.noTexture())
             .fill(top | 0xFF000000, top | 0xFF000000, bottom | 0xFF000000, bottom | 0xFF000000)
@@ -20,7 +20,7 @@ public final class ScreenFx {
     }
 
     /** dst = dst + colour * alpha (lift, glare, light rays). */
-    public static void add(GuiGraphics g, float x, float y, float w, float h, float radius, int color) {
+    public static void add(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int color) {
         ShapeElement.builder(x, y, w, h)
             .radius(radius)
             .pipeline(NebulaPipelines.SHAPE_ADDITIVE, TextureSetup.noTexture())
@@ -29,7 +29,7 @@ public final class ScreenFx {
     }
 
     /** Additive four-corner gradient (tl, tr, br, bl). */
-    public static void add(GuiGraphics g, float x, float y, float w, float h, int tl, int tr, int br, int bl) {
+    public static void add(GuiGraphicsExtractor g, float x, float y, float w, float h, int tl, int tr, int br, int bl) {
         ShapeElement.builder(x, y, w, h)
             .pipeline(NebulaPipelines.SHAPE_ADDITIVE, TextureSetup.noTexture())
             .fill(tl, tr, br, bl)
@@ -37,7 +37,7 @@ public final class ScreenFx {
     }
 
     /** Additive gaussian-soft blob / rectangle. */
-    public static void addSoft(GuiGraphics g, float x, float y, float w, float h, float radius, float softness, int color, float intensity) {
+    public static void addSoft(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float softness, int color, float intensity) {
         ShapeElement.builder(x, y, w, h)
             .radius(radius)
             .pipeline(NebulaPipelines.SHAPE_ADDITIVE, TextureSetup.noTexture())
@@ -47,7 +47,7 @@ public final class ScreenFx {
     }
 
     /** Additive soft shape with a four-corner gradient (used for fading light shafts). */
-    public static void addSoft(GuiGraphics g, float x, float y, float w, float h, float softness, float intensity, int tl, int tr, int br, int bl) {
+    public static void addSoft(GuiGraphicsExtractor g, float x, float y, float w, float h, float softness, float intensity, int tl, int tr, int br, int bl) {
         ShapeElement.builder(x, y, w, h)
             .pipeline(NebulaPipelines.SHAPE_ADDITIVE, TextureSetup.noTexture())
             .fill(tl, tr, br, bl)

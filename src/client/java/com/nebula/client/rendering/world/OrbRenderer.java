@@ -2,13 +2,14 @@ package com.nebula.client.rendering.world;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.nebula.client.rendering.NebulaPipelines;
 import com.nebula.client.rendering.buffers.BlurConfigBuffer;
 import com.nebula.client.rendering.buffers.ManagedTexture;
@@ -23,7 +24,7 @@ import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * Draws the orbs in three stages:
@@ -64,25 +65,25 @@ public final class OrbRenderer implements AutoCloseable {
 		}
 
 		CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-		RenderSystem.AutoStorageIndexBuffer quadIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-		try (RenderPass pass = encoder.createRenderPass(() -> "Nebula orbs", target.getColorTextureView(), OptionalInt.empty(),
+		RenderSystem.AutoStorageIndexBuffer quadIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+		try (RenderPass pass = encoder.createRenderPass(() -> "Nebula orbs", target.getColorTextureView(), Optional.empty(),
 			target.getDepthTextureView(), OptionalDouble.empty())) {
 			RenderSystem.bindDefaultUniforms(pass);
 			drawCores(pass, frame, true);
 			if (frame.haloIntensity > 0) {
 				pass.setPipeline(NebulaPipelines.ORB_HALO);
-				pass.setVertexBuffer(0, quad());
+				pass.setVertexBuffer(0, quad().slice());
 				pass.setIndexBuffer(quadIndices.getBuffer(6), quadIndices.type());
 				for (int i = 0; i < frame.count; i++) {
 					pass.setUniform("DynamicTransforms", haloTransforms[i]);
-					pass.drawIndexed(0, 0, 6, 1);
+					pass.drawIndexed(0, 0, 6, 1, 0);
 				}
 			}
 		}
 
 		if (frame.bloom && frame.bloomStrength > 0) {
 			emissive.ensureSize(target.width, target.height);
-			try (RenderPass pass = encoder.createRenderPass(() -> "Nebula orb emissive", emissive.view(), OptionalInt.of(0),
+			try (RenderPass pass = encoder.createRenderPass(() -> "Nebula orb emissive", emissive.view(), Optional.of(new Vector4f(0, 0, 0, 0)),
 				target.getDepthTextureView(), OptionalDouble.empty())) {
 				RenderSystem.bindDefaultUniforms(pass);
 				drawCores(pass, frame, false);
@@ -95,22 +96,22 @@ public final class OrbRenderer implements AutoCloseable {
 
 	private void drawCores(RenderPass pass, OrbFrame frame, boolean writeDepth) {
 		pass.setPipeline(writeDepth ? NebulaPipelines.ORB : NebulaPipelines.ORB_EMISSIVE);
-		pass.setVertexBuffer(0, sphere.vertices());
-		pass.setIndexBuffer(sphere.indices(), VertexFormat.IndexType.INT);
+		pass.setVertexBuffer(0, sphere.vertices().slice());
+		pass.setIndexBuffer(sphere.indices(), IndexType.INT);
 		for (int i = 0; i < frame.count; i++) {
 			pass.setUniform("DynamicTransforms", coreTransforms[i]);
-			pass.drawIndexed(0, 0, sphere.indexCount(), 1);
+			pass.drawIndexed(0, 0, sphere.indexCount(), 1, 0);
 		}
 	}
 
 	private void composite(CommandEncoder encoder, GpuTextureView bloom, GpuTextureView output, float strength) {
 		// Buffer writes are commands too, so they must happen before the pass is opened.
 		GpuBuffer config = compositeConfig.get(0, 0, strength);
-		try (RenderPass pass = encoder.createRenderPass(() -> "Nebula bloom composite", output, OptionalInt.empty())) {
+		try (RenderPass pass = encoder.createRenderPass(() -> "Nebula bloom composite", output, Optional.empty())) {
 			pass.setPipeline(NebulaPipelines.COMPOSITE_ADD);
 			pass.bindTexture("InSampler", bloom, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-			pass.setUniform("BlurConfig", config);
-			pass.draw(0, 3);
+			pass.setUniform("BlurConfig", config.slice());
+			pass.draw(0, 3, 0, 1);
 		}
 	}
 

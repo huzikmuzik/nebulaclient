@@ -8,7 +8,7 @@ import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Cinematic screen-space lens flare driven by the sun (or moon) position, tracked by
@@ -34,9 +34,9 @@ public final class LensFlare extends Module {
 		super("lens_flare", "Lens Flare", "Cinematic sun flare with anamorphic streak and bokeh ghosts", Category.SKY);
 	}
 
-	public void render(GuiGraphics g) {
+	public void render(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui || mc.screen != null) {
+		if (mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) {
 			return;
 		}
 		var tracker = com.nebula.client.rendering.world.SunTracker.INSTANCE;

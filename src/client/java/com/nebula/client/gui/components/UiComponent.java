@@ -2,7 +2,7 @@ package com.nebula.client.gui.components;
 
 import com.nebula.client.gui.themes.Theme;
 import com.nebula.client.utilities.Animation;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Base of every ClickGUI widget: bounds, hover animation and input hooks (coordinates are GUI-local). */
 public abstract class UiComponent {
@@ -24,7 +24,7 @@ public abstract class UiComponent {
 		return hover.update(isHovered(mx, my) ? 1 : 0);
 	}
 
-	public abstract void render(GuiGraphics g, Theme t, double mx, double my);
+	public abstract void render(GuiGraphicsExtractor g, Theme t, double mx, double my);
 
 	public boolean mouseClicked(double mx, double my, int button) {
 		return false;

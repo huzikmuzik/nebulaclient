@@ -11,7 +11,7 @@ import com.nebula.client.settings.ModeSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.settings.Setting;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** A row in the settings panel bound to one {@link Setting}. */
 public abstract class SettingComponent<S extends Setting<?>> extends UiComponent {
@@ -27,7 +27,7 @@ public abstract class SettingComponent<S extends Setting<?>> extends UiComponent
 		return setting;
 	}
 
-	protected void label(GuiGraphics g, Theme t, float hoverAmount, float maxWidth) {
+	protected void label(GuiGraphicsExtractor g, Theme t, float hoverAmount, float maxWidth) {
 		int color = ColorUtil.mix(ColorUtil.mix(t.text(), t.textDim(), 0.15F), t.text(), hoverAmount);
 		RenderUtils.text(g, RenderUtils.ellipsize(setting.name(), maxWidth, NFont.TEXT), x, y + ROW / 2 - 4, color, NFont.TEXT);
 	}

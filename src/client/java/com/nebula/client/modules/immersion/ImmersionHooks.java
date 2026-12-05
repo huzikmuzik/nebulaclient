@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.nebula.client.core.ClientManager;
 import com.nebula.client.core.ModuleManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 
 /** Single entry point for mixins / HUD layers. Every call is null-safe and never throws into vanilla code. */
@@ -89,7 +89,7 @@ public final class ImmersionHooks {
     }
 
     /** GUI-space screen layers, drawn under the vignette and the vanilla HUD. */
-    public static void renderScreenLayers(GuiGraphics g) {
+    public static void renderScreenLayers(GuiGraphicsExtractor g) {
         ModuleManager m = m();
         Minecraft mc = Minecraft.getInstance();
         if (m == null || mc.player == null || mc.level == null || !Env.valid) {

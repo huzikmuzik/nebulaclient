@@ -13,7 +13,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.settings.Setting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -64,7 +64,7 @@ public final class SettingsPanel extends Panel {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		if (module == null) {
 			RenderUtils.centered(g, "Select a module", x + w / 2, y + h / 2 - 10, t.textDim(), NFont.TEXT, 1);
 			RenderUtils.centered(g, "Right-click a card to edit it", x + w / 2, y + h / 2 + 3, ColorUtil.withAlpha(t.textDim(), 0.7F), NFont.TEXT, 0.9F);

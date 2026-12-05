@@ -46,7 +46,7 @@ public final class Aurora extends Module implements WorldRenderable {
 		if (!CustomSky.hasSky()) {
 			return;
 		}
-		float vis = visibility.is("Night only") ? SkyPass.nightFactor(level.getDayTime()) : 1;
+		float vis = visibility.is("Night only") ? SkyPass.nightFactor(level.getOverworldClockTime()) : 1;
 		vis *= 1 - 0.8F * level.getRainLevel(f.partialTick());
 		if (vis < 0.01F) {
 			return;

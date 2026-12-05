@@ -9,7 +9,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.settings.ColorSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * HSV picker: saturation/value square, hue strip and optional alpha strip. The square is one SDF
@@ -53,7 +53,7 @@ public final class ColorPicker extends SettingComponent<ColorSetting> {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		if (drag == Drag.NONE && setting.argb() != lastSynced) {
 			syncFromSetting();
 		}

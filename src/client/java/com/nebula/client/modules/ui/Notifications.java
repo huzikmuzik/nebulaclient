@@ -14,7 +14,7 @@ import com.nebula.client.settings.ModeSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -59,7 +59,7 @@ public final class Notifications extends Module {
 		}
 	}
 
-	public void render(GuiGraphics g, Theme t, List<HudElement> hud) {
+	public void render(GuiGraphicsExtractor g, Theme t, List<HudElement> hud) {
 		long now = System.nanoTime();
 		float life = duration.floatValue();
 		int sw = g.guiWidth(), sh = g.guiHeight();
@@ -104,7 +104,7 @@ public final class Notifications extends Module {
 		}
 	}
 
-	private void draw(GuiGraphics g, Theme t, Toast toast, float x, float y, float alpha, float remaining) {
+	private void draw(GuiGraphicsExtractor g, Theme t, Toast toast, float x, float y, float alpha, float remaining) {
 		Style.panel(g, t, x, y, W, H, 10, alpha, false);
 		int state = toast.on ? t.accent() : ColorUtil.withAlpha(t.textDim(), 0.8F);
 		GlowRenderer.glow(g, x + 9, y + H / 2 - 5, 10, 10, 5, 7, state, (toast.on ? 0.9F : 0.3F) * alpha * t.glow());

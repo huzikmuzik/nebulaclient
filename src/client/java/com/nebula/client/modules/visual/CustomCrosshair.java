@@ -12,7 +12,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -39,7 +39,7 @@ public final class CustomCrosshair extends Module {
 	}
 
 	/** Returns false when the vanilla crosshair should be drawn instead. */
-	public boolean render(GuiGraphics g) {
+	public boolean render(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
 		if (!isEnabled() || p == null) {
@@ -94,14 +94,14 @@ public final class CustomCrosshair extends Module {
 		return true;
 	}
 
-	private static void arm(GuiGraphics g, float x, float y, float w, float h, int color, int dark, float outline) {
+	private static void arm(GuiGraphicsExtractor g, float x, float y, float w, float h, int color, int dark, float outline) {
 		if (outline > 0) {
 			RoundedRenderer.rect(g, x - 0.75F, y - 0.75F, w + 1.5F, h + 1.5F, Math.min(w, h) / 2 + 0.75F, dark);
 		}
 		RoundedRenderer.rect(g, x, y, w, h, Math.min(w, h) / 2, color);
 	}
 
-	private static void dot(GuiGraphics g, float cx, float cy, float r, int color, int dark, float outline) {
+	private static void dot(GuiGraphicsExtractor g, float cx, float cy, float r, int color, int dark, float outline) {
 		if (outline > 0) {
 			RoundedRenderer.circle(g, cx, cy, r + 0.75F, dark);
 		}

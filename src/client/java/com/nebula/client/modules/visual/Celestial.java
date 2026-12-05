@@ -59,7 +59,7 @@ public final class Celestial extends Module implements WorldRenderable {
 		}
 		// The discs fade out in rain, like the vanilla sun.
 		float rain = 1F - level.getRainLevel(f.partialTick()) * 0.85F;
-		long dayTime = level.getDayTime();
+		long dayTime = level.getOverworldClockTime();
 		float fraction = Math.floorMod(dayTime, 24000L) / 24000F; // noon = 0.25, matches the shader
 		int phase = (int) Math.floorMod(dayTime / 24000L, 8L); // 0 = full moon
 		float moonPhase = moonStyle.is("Phases") ? phase / 7F : 0F;

@@ -17,8 +17,8 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
@@ -66,7 +66,7 @@ public final class TargetHud extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			Minecraft mc = Minecraft.getInstance();
 			LivingEntity current = preview && target == null ? mc.player : target;
 			float a = appear.update(current != null ? 1 : 0);
@@ -91,7 +91,7 @@ public final class TargetHud extends Module {
 			float av = 30;
 			if (e instanceof AbstractClientPlayer player) {
 				RoundedRenderer.rect(g, 7, 7, av + 2, av + 2, 7, ColorUtil.fade(t.accent(), a * 0.6F));
-				PlayerFaceRenderer.draw(g, player.getSkin(), 8, 8, (int) av, ColorUtil.withAlpha(0xFFFFFF, a));
+				PlayerFaceExtractor.extractRenderState(g, player.getSkin(), 8, 8, (int) av);
 			} else {
 				RoundedRenderer.gradient(g, 8, 8, av, av, 8, Style.accentGradient(t, a));
 				RenderUtils.centered(g, e.getName().getString().substring(0, 1).toUpperCase(Locale.ROOT), 8 + av / 2, 8 + av / 2 - 7, ColorUtil.fade(0xFFFFFFFF, a), NFont.DISPLAY, 1.2F);

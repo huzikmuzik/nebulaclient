@@ -15,7 +15,7 @@ import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 import java.util.Locale;
@@ -72,9 +72,9 @@ public final class WorldTimeDisplay extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			Minecraft mc = Minecraft.getInstance();
-			long dayTime = mc.level != null ? mc.level.getDayTime() : 6000;
+			long dayTime = mc.level != null ? mc.level.getOverworldClockTime() : 6000;
 			float w = width(), h = height();
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);

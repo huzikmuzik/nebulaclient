@@ -10,7 +10,7 @@ import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -108,7 +108,7 @@ public final class ArmorHud extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			update(preview);
 			if (stacks.isEmpty() || !anythingVisible(preview)) {
 				return;
@@ -132,7 +132,7 @@ public final class ArmorHud extends Module {
 					RoundedRenderer.rect(g, cx + SLOT / 2 - 4, SLOT / 2 - 0.75F, 8, 1.5F, 0.75F,
 							ColorUtil.withAlpha(t.textDim(), 0.35F));
 				} else {
-					g.renderItem(stack, (int) cx, 0);
+					g.item(stack, (int) cx, 0);
 					if (showDurability.isOn() && stack.isDamaged()) {
 						float frac = 1 - stack.getDamageValue() / (float) Math.max(1, stack.getMaxDamage());
 						int bar = ColorUtil.mix(0xFFE1433D, 0xFF3DDC5B, frac);

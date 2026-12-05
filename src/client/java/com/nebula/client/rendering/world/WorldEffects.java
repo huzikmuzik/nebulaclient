@@ -6,8 +6,8 @@ import com.nebula.client.core.ClientManager;
 import com.nebula.client.core.ModuleManager;
 import com.nebula.client.rendering.NebulaPipelines;
 import com.nebula.client.rendering.effects.WorldBloom;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -24,23 +24,23 @@ public final class WorldEffects implements AutoCloseable {
 	private final long start = System.nanoTime();
 
 	public void register() {
-		WorldRenderEvents.END_MAIN.register(this::render);
+		LevelRenderEvents.END_MAIN.register(this::render);
 	}
 
-	private void render(WorldRenderContext context) {
+	private void render(LevelRenderContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || !ClientManager.isReady()) {
 			return;
 		}
 		NebulaPipelines.verifyOnce();
 		ModuleManager modules = ClientManager.get().modules();
-		Vec3 camera = context.worldState().cameraRenderState.pos;
+		Vec3 camera = context.levelState().cameraRenderState.pos;
 		// During the main pass the model-view stack holds exactly the camera rotation; positions are camera-relative.
-		view.set(RenderSystem.getModelViewMatrix());
-		RenderTarget target = mc.getMainRenderTarget();
+		view.set(RenderSystem.getModelViewMatrixCopy());
+		RenderTarget target = mc.gameRenderer.mainRenderTarget();
 		float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
-		WorldFrame worldFrame = new WorldFrame(target, view, camera, context.worldState().cameraRenderState.orientation, partialTick,
+		WorldFrame worldFrame = new WorldFrame(target, view, camera, context.levelState().cameraRenderState.orientation, partialTick,
 			(System.nanoTime() - start) / 1e9F);
 		for (var module : modules.all()) {
 			if (module instanceof WorldRenderable renderable && module.isEnabled()) {

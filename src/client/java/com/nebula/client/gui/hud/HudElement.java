@@ -3,7 +3,7 @@ package com.nebula.client.gui.hud;
 import com.nebula.client.gui.themes.Theme;
 import com.nebula.client.modules.Module;
 import com.nebula.client.settings.NumberSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * A draggable HUD widget. Its position is stored as a screen fraction (so it survives resolution
@@ -35,7 +35,7 @@ public abstract class HudElement {
 	public abstract float height();
 
 	/** Draws at the resolved position. {@code preview} is true in the layout editor (render placeholder data). */
-	public abstract void render(GuiGraphics g, Theme theme, float left, float top, boolean preview);
+	public abstract void render(GuiGraphicsExtractor g, Theme theme, float left, float top, boolean preview);
 
 	public boolean isVisible() {
 		return owner.isEnabled();

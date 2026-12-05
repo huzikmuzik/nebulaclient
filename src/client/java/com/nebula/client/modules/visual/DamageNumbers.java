@@ -17,12 +17,13 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.joml.Matrix4f;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -156,7 +157,7 @@ public final class DamageNumbers extends Module implements WorldRenderable {
 		long now = System.nanoTime();
 		float life = lifetime.floatValue();
 		// Project every live number while the 3D matrices are still bound; the HUD layer reads the results.
-		var projection = mc.gameRenderer.getProjectionMatrix(f.partialTick());
+		Matrix4f viewProjection = mc.gameRenderer.mainCamera().getViewRotationProjectionMatrix(new Matrix4f());
 		Vector3f rel = new Vector3f();
 		Vector4f clip = new Vector4f();
 		int guiW = mc.getWindow().getGuiScaledWidth();
@@ -188,8 +189,7 @@ public final class DamageNumbers extends Module implements WorldRenderable {
 			}
 			rel.set((float) (x - f.camera().x), (float) (y - f.camera().y), (float) (z - f.camera().z));
 			float dist = rel.length();
-			f.view().transformPosition(rel);
-			projection.transform(rel.x, rel.y, rel.z, 1, clip);
+			viewProjection.transform(rel.x, rel.y, rel.z, 1, clip);
 			if (clip.w < 0.01F) {
 				continue; // Behind the camera.
 			}
@@ -201,15 +201,15 @@ public final class DamageNumbers extends Module implements WorldRenderable {
 	}
 
 	/** Screen pass: draws the projected numbers and the hit marker. Registered under the HUD. */
-	public void renderHud(GuiGraphics g, Theme t) {
+	public void renderHud(GuiGraphicsExtractor g, Theme t) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) {
+		if (mc.player == null || mc.gui.hud.isHidden()) {
 			return;
 		}
 		long now = System.nanoTime();
 		float life = lifetime.floatValue();
 		float seconds = now / 1e9F;
-		if (mc.screen instanceof HudEditorScreen) {
+		if (mc.gui.screen() instanceof HudEditorScreen) {
 			drawNumber(g, t, "3.5", mc.getWindow().getGuiScaledWidth() / 2F + 34, mc.getWindow().getGuiScaledHeight() / 2F - 26, 1, color.color(0.2F, seconds), false, 1);
 			drawNumber(g, t, "9.5", mc.getWindow().getGuiScaledWidth() / 2F - 52, mc.getWindow().getGuiScaledHeight() / 2F - 8, 1, 0xFFFFD24A, true, 1);
 			return;
@@ -237,7 +237,7 @@ public final class DamageNumbers extends Module implements WorldRenderable {
 		}
 	}
 
-	private void drawNumber(GuiGraphics g, Theme t, String text, float x, float y, float alpha, int c, boolean crit, float age) {
+	private void drawNumber(GuiGraphicsExtractor g, Theme t, String text, float x, float y, float alpha, int c, boolean crit, float age) {
 		if (alpha < 0.02F) {
 			return;
 		}
@@ -250,7 +250,7 @@ public final class DamageNumbers extends Module implements WorldRenderable {
 	}
 
 	/** Four diagonal ticks flying away from the crosshair, like a classic hit marker. */
-	private void drawMarker(GuiGraphics g, Theme t, float alpha, float expand) {
+	private void drawMarker(GuiGraphicsExtractor g, Theme t, float alpha, float expand) {
 		float cx = g.guiWidth() / 2F, cy = g.guiHeight() / 2F;
 		float gap = 5 + 5 * expand;
 		float len = 5 + 3 * expand;

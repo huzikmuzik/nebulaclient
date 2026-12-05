@@ -7,7 +7,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.settings.KeybindSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.lwjgl.glfw.GLFW;
 
 /** Click, then press a key to bind it; Escape cancels, Backspace/Delete unbinds. */
@@ -24,7 +24,7 @@ public final class KeybindEditor extends SettingComponent<KeybindSetting> {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = updateHover(mx, my);
 		float l = listen.update(listening ? 1 : 0);
 		String text = listening ? "Press a key…" : setting.display();

@@ -7,7 +7,7 @@ import com.nebula.client.rendering.RenderUtils;
 import com.nebula.client.rendering.RenderUtils.NFont;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -32,11 +32,11 @@ public final class HudEditorScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		Theme t = Theme.current();
 		RoundedRenderer.rect(g, 0, 0, width, height, 0, ColorUtil.withAlpha(t.background(), 0.35F));
 		// Alignment guides.
@@ -119,6 +119,6 @@ public final class HudEditorScreen extends Screen {
 	@Override
 	public void onClose() {
 		ClientManager.get().config().save();
-		minecraft.setScreen(parent instanceof ClickGui ? new ClickGui() : parent);
+		minecraft.gui.setScreen(parent instanceof ClickGui ? new ClickGui() : parent);
 	}
 }

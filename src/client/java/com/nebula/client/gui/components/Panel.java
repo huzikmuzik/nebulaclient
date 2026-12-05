@@ -5,7 +5,7 @@ import com.nebula.client.rendering.RenderUtils;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public class Panel extends UiComponent {
 	protected float padding = 6;
 	protected float spacing = 4;
 
-	protected void layoutAndRender(GuiGraphics g, Theme t, double mx, double my, List<? extends UiComponent> children) {
+	protected void layoutAndRender(GuiGraphicsExtractor g, Theme t, double mx, double my, List<? extends UiComponent> children) {
 		float s = scroll.update(scrollTarget);
 		float cy = y + padding - s;
 		boolean inside = isHovered(mx, my);
@@ -82,6 +82,6 @@ public class Panel extends UiComponent {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 	}
 }

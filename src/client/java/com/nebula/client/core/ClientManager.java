@@ -8,7 +8,7 @@ import com.nebula.client.rendering.world.WorldEffects;
 import com.nebula.client.settings.Setting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -42,7 +42,7 @@ public final class ClientManager {
 		m.targets.onAttack(m.modules.comboCounter::onAttack);
 		m.targets.onAttack(m.modules.damageNumbers::onAttack);
 		ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> m.modules.blockBreak.onBreak(level, pos, state));
-		WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> !m.modules.blockOutline.isEnabled());
+		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> !m.modules.blockOutline.isEnabled());
 		m.config.load();
 
 		m.hud.add(m.modules.customHud.elements.get(0));

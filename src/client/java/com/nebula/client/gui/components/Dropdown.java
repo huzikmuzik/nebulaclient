@@ -7,7 +7,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.settings.ModeSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Mode selector that expands inline (pushing following rows) so it never overlaps other widgets. */
 public final class Dropdown extends SettingComponent<ModeSetting> {
@@ -30,7 +30,7 @@ public final class Dropdown extends SettingComponent<ModeSetting> {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = hover.update(mx >= x && mx < x + w && my >= y && my < y + ROW ? 1 : 0);
 		float boxW = Math.min(110, w * 0.55F);
 		label(g, t, hv, w - boxW - 8);

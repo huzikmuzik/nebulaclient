@@ -13,7 +13,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
@@ -36,13 +36,13 @@ public final class ItemUse extends Module {
 	}
 
 	/** Screen pass registered on top of the HUD, centred like the crosshair. */
-	public void render(GuiGraphics g, Theme t) {
+	public void render(GuiGraphicsExtractor g, Theme t) {
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
-		if (p == null || mc.options.hideGui || p.isSpectator() || !mc.options.getCameraType().isFirstPerson()) {
+		if (p == null || mc.gui.hud.isHidden() || p.isSpectator() || !mc.options.getCameraType().isFirstPerson()) {
 			return;
 		}
-		boolean editor = mc.screen instanceof HudEditorScreen;
+		boolean editor = mc.gui.screen() instanceof HudEditorScreen;
 		float seconds = System.nanoTime() / 1e9F;
 
 		ItemStack stack = p.isUsingItem() ? p.getUseItem() : ItemStack.EMPTY;
@@ -120,7 +120,7 @@ public final class ItemUse extends Module {
 			g.pose().pushMatrix();
 			g.pose().translate(ix, iy);
 			g.pose().scale(0.75F, 0.75F);
-			g.renderItem(stack, 0, 0);
+			g.item(stack, 0, 0);
 			g.pose().popMatrix();
 		}
 		if (showPercent.isOn() && !indeterminate) {

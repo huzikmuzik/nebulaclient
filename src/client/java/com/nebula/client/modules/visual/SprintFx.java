@@ -8,7 +8,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /**
@@ -41,10 +41,10 @@ public final class SprintFx extends Module {
 	}
 
 	/** Screen pass registered underneath the HUD panels. */
-	public void render(GuiGraphics g) {
+	public void render(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		var p = mc.player;
-		if (p == null || mc.options.hideGui || p.isSpectator() || !mc.options.getCameraType().isFirstPerson()) {
+		if (p == null || mc.gui.hud.isHidden() || p.isSpectator() || !mc.options.getCameraType().isFirstPerson()) {
 			clear();
 			return;
 		}

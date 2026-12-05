@@ -11,7 +11,7 @@ import com.nebula.client.rendering.buffers.BlurConfigBuffer;
 import com.nebula.client.rendering.buffers.ManagedTexture;
 import org.jspecify.annotations.Nullable;
 
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * Separable gaussian blur running at a reduced resolution: one box-filtered downsample per
@@ -69,13 +69,13 @@ public final class GaussianBlur implements AutoCloseable {
 
 	static void pass(RenderPipeline pipeline, GpuTextureView input, GpuTextureView output, @Nullable GpuBuffer config) {
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-			.createRenderPass(() -> "Nebula " + pipeline.getLocation().getPath(), output, OptionalInt.empty())) {
+			.createRenderPass(() -> "Nebula " + pipeline.getLocation().getPath(), output, Optional.empty())) {
 			pass.setPipeline(pipeline);
 			pass.bindTexture("InSampler", input, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 			if (config != null) {
-				pass.setUniform("BlurConfig", config);
+				pass.setUniform("BlurConfig", config.slice());
 			}
-			pass.draw(0, 3);
+			pass.draw(0, 3, 0, 1);
 		}
 	}
 

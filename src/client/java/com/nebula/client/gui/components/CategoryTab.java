@@ -7,7 +7,7 @@ import com.nebula.client.rendering.RenderUtils.NFont;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Sidebar navigation entry with a vector icon and an animated selection pill. */
 public final class CategoryTab extends UiComponent {
@@ -31,7 +31,7 @@ public final class CategoryTab extends UiComponent {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = updateHover(mx, my);
 		float s = selected.update(isSelected ? 1 : 0);
 		if (hv > 0.01F) {
@@ -47,7 +47,7 @@ public final class CategoryTab extends UiComponent {
 		RenderUtils.text(g, label, x + 26 + 2 * hv, y + h / 2 - 4, fg, NFont.TEXT);
 	}
 
-	private void drawIcon(GuiGraphics g, float cx, float cy, int c) {
+	private void drawIcon(GuiGraphicsExtractor g, float cx, float cy, int c) {
 		switch (icon) {
 			case ORB -> {
 				RoundedRenderer.outline(g, cx - 5, cy - 5, 10, 10, 5, 1.2F, c);

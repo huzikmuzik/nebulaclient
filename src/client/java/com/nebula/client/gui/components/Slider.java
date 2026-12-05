@@ -9,7 +9,7 @@ import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.lwjgl.glfw.GLFW;
 
 /** Draggable slider; arrow keys nudge by one step while hovered. */
@@ -25,7 +25,7 @@ public final class Slider extends SettingComponent<NumberSetting> {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = updateHover(mx, my);
 		label(g, t, hv, w - 50);
 		String value = setting.display();

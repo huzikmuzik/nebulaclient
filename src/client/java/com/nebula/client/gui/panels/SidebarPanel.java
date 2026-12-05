@@ -10,7 +10,7 @@ import com.nebula.client.rendering.RenderUtils;
 import com.nebula.client.rendering.RenderUtils.NFont;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.List;
 
@@ -27,7 +27,7 @@ public final class SidebarPanel extends UiComponent {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		// Logo: glowing orb + wordmark.
 		float lx = x + 14, ly = y + 16;
 		GlowRenderer.glow(g, lx, ly, 16, 16, 8, 10, t.accent2(), 0.9F * t.glow());
@@ -51,7 +51,7 @@ public final class SidebarPanel extends UiComponent {
 		}
 	}
 
-	private float section(GuiGraphics g, Theme t, String title, List<CategoryTab> tabs, float cy, double mx, double my) {
+	private float section(GuiGraphicsExtractor g, Theme t, String title, List<CategoryTab> tabs, float cy, double mx, double my) {
 		RenderUtils.text(g, title, x + 12, cy, ColorUtil.withAlpha(t.textDim(), 0.7F), NFont.TEXT, 0.75F);
 		cy += 11;
 		for (CategoryTab tab : tabs) {

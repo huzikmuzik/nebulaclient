@@ -153,7 +153,7 @@ public final class CounterCraft extends Module {
         knifeName = nowKnife;
         lastStack = now.copy();
 
-        if (inspect.isOn() && inspectKey.isBound() && mc.screen == null) {
+        if (inspect.isOn() && inspectKey.isBound() && mc.gui.screen() == null) {
             boolean down = GLFW.glfwGetKey(mc.getWindow().handle(), inspectKey.key()) == GLFW.GLFW_PRESS;
             if (down && !inspectWasDown && knifeName != null && !p.isUsingItem() && !p.swinging) {
                 triggerInspect();
@@ -177,7 +177,7 @@ public final class CounterCraft extends Module {
             wasSwinging = p.swinging;
         }
 
-        if (stab.isOn() && knifeName != null && mc.screen == null && !p.isUsingItem()
+        if (stab.isOn() && knifeName != null && mc.gui.screen() == null && !p.isUsingItem()
                 && (mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.ENTITY)) {
             boolean down = mc.options.keyUse.isDown();
             if (down && !useWasDown) {

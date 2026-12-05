@@ -6,7 +6,7 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.nebula.client.rendering.effects.GaussianBlur;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.jspecify.annotations.Nullable;
 
@@ -34,7 +34,7 @@ public final class BlurRenderer {
 		this.iterations = Math.max(1, iterations);
 	}
 
-	public static void glass(GuiGraphics g, float x, float y, float w, float h, float radius, int tint, float borderWidth, int border, float refraction) {
+	public static void glass(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int tint, float borderWidth, int border, float refraction) {
 		TextureSetup textures = INSTANCE.requestBackdrop();
 		ShapeElement.builder(x, y, w, h)
 			.pipeline(NebulaPipelines.GLASS, textures)
@@ -46,7 +46,7 @@ public final class BlurRenderer {
 	}
 
 	private TextureSetup requestBackdrop() {
-		RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+		RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
 		blur.ensureSize(main.width, main.height, true);
 		requested = true;
 		GpuTextureView view = blur.output();
@@ -64,7 +64,7 @@ public final class BlurRenderer {
 		}
 		NebulaPipelines.verifyOnce();
 		requested = false;
-		RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+		RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
 		GpuTextureView source = main.getColorTextureView();
 		if (source == null || !blur.isAllocated()) {
 			return;

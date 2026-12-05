@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -66,7 +66,7 @@ public final class HudManager {
 				ClientManager.get().modules().damageNumbers.renderHud(g, Theme.current());
 			}
 		});
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NebulaClient.MOD_ID, "hud"), this::render);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NebulaClient.MOD_ID, "hud"), this::extractRenderState);
 		// The use-progress ring wraps the crosshair, so it draws above everything else.
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NebulaClient.MOD_ID, "item_use"), (g, delta) -> {
 			if (ClientManager.isReady() && ClientManager.get().modules().itemUse.isEnabled()) {
@@ -75,14 +75,14 @@ public final class HudManager {
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
 			if (!ClientManager.isReady() || !ClientManager.get().modules().crosshair.render(g)) {
-				vanilla.render(g, delta);
+				vanilla.extractRenderState(g, delta);
 			}
 		});
 	}
 
-	private void render(GuiGraphics g, DeltaTracker delta) {
+	private void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.options.hideGui || mc.screen instanceof HudEditorScreen || mc.player == null) {
+		if (mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden || mc.gui.screen() instanceof HudEditorScreen || mc.player == null) {
 			return;
 		}
 		Theme theme = Theme.current();

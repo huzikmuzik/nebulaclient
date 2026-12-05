@@ -14,7 +14,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -147,9 +147,9 @@ public final class HurtEffects extends Module implements WorldRenderable {
 	}
 
 	/** Screen edge flash, registered underneath the vanilla HUD like the vignette. */
-	public void renderFlash(GuiGraphics g) {
+	public void renderFlash(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!screenFlash.isOn() || mc.options.hideGui || flashBorn == 0) {
+		if (!screenFlash.isOn() || mc.gui.hud.isHidden() || flashBorn == 0) {
 			return;
 		}
 		float t = (System.nanoTime() - flashBorn) / 1e9F / FLASH_SECONDS;
@@ -162,7 +162,7 @@ public final class HurtEffects extends Module implements WorldRenderable {
 		edges(g, c, fade);
 	}
 
-	private static void edges(GuiGraphics g, int color, float alpha) {
+	private static void edges(GuiGraphicsExtractor g, int color, float alpha) {
 		int w = g.guiWidth(), h = g.guiHeight();
 		int c = ColorUtil.withAlpha(color, alpha);
 		GlowRenderer.softRect(g, -FAR, -FAR, FAR, h + 2 * FAR, 120, c, 2);

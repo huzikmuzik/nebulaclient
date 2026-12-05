@@ -1,34 +1,34 @@
 package com.nebula.client.rendering;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Anti-aliased SDF rounded rectangles, borders and gradients. */
 public final class RoundedRenderer {
 	private RoundedRenderer() {
 	}
 
-	public static void rect(GuiGraphics g, float x, float y, float w, float h, float radius, int color) {
+	public static void rect(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int color) {
 		ShapeElement.builder(x, y, w, h).radius(radius).fill(color).submit(g);
 	}
 
-	public static void rect(GuiGraphics g, float x, float y, float w, float h, float radius, int fill, float borderWidth, int border) {
+	public static void rect(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int fill, float borderWidth, int border) {
 		ShapeElement.builder(x, y, w, h).radius(radius).fill(fill).border(borderWidth, border).submit(g);
 	}
 
-	public static void outline(GuiGraphics g, float x, float y, float w, float h, float radius, float borderWidth, int color) {
+	public static void outline(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float borderWidth, int color) {
 		ShapeElement.builder(x, y, w, h).radius(radius).border(borderWidth, color).submit(g);
 	}
 
-	public static void circle(GuiGraphics g, float cx, float cy, float r, int color) {
+	public static void circle(GuiGraphicsExtractor g, float cx, float cy, float r, int color) {
 		rect(g, cx - r, cy - r, r * 2, r * 2, r, color);
 	}
 
 	/** Gradient fill; multi-stop gradients are split into segments that share one SDF so the corners stay exact. */
-	public static void gradient(GuiGraphics g, float x, float y, float w, float h, float radius, Gradient gradient) {
+	public static void gradient(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, Gradient gradient) {
 		gradient(g, x, y, w, h, radius, gradient, 0, 0);
 	}
 
-	public static void gradient(GuiGraphics g, float x, float y, float w, float h, float radius, Gradient gradient, float borderWidth, int border) {
+	public static void gradient(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, Gradient gradient, float borderWidth, int border) {
 		int[] c = gradient.colors();
 		if (c.length == 0) {
 			return;
@@ -57,7 +57,7 @@ public final class RoundedRenderer {
 	}
 
 	/** Border whose colour follows the gradient, with an optional solid interior. */
-	public static void gradientOutline(GuiGraphics g, float x, float y, float w, float h, float radius, float borderWidth, Gradient gradient, int fill) {
+	public static void gradientOutline(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float borderWidth, Gradient gradient, int fill) {
 		int[] c = gradient.colors();
 		int tl, tr, br, bl;
 		switch (gradient.direction()) {

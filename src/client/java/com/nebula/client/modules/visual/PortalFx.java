@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Living wisps curling around active portals: violet spirits spiral up the face of nether portals,
@@ -163,9 +163,9 @@ public final class PortalFx extends Module implements WorldRenderable {
 	}
 
 	/** Faint portal tint on the screen edges when you stand close; registered under the HUD. */
-	public void renderHud(GuiGraphics g) {
+	public void renderHud(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!ambientTint.isOn() || mc.options.hideGui || mc.player == null || nearestDist >= TINT_RANGE) {
+		if (!ambientTint.isOn() || mc.gui.hud.isHidden() || mc.player == null || nearestDist >= TINT_RANGE) {
 			return;
 		}
 		float k = 1 - nearestDist / TINT_RANGE;

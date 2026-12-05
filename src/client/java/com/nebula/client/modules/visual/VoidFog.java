@@ -12,7 +12,7 @@ import com.nebula.client.settings.ModeSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 
@@ -37,11 +37,11 @@ public final class VoidFog extends Module {
 		super("void_fog", "Void Fog", "Void mist below Y 0, End haze and Nether embers", Category.WORLD);
 	}
 
-	public void render(GuiGraphics g) {
+	public void render(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
 		var level = mc.level;
-		if (p == null || level == null || mc.options.hideGui) {
+		if (p == null || level == null || mc.gui.hud.isHidden()) {
 			return;
 		}
 		float intensity;

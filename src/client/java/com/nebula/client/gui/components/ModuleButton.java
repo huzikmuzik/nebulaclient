@@ -8,7 +8,7 @@ import com.nebula.client.rendering.RenderUtils.NFont;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.function.Consumer;
 
@@ -41,7 +41,7 @@ public final class ModuleButton extends UiComponent {
 	}
 
 	@Override
-	public void render(GuiGraphics g, Theme t, double mx, double my) {
+	public void render(GuiGraphicsExtractor g, Theme t, double mx, double my) {
 		float hv = updateHover(mx, my);
 		float on = enabled.update(module.isEnabled() ? 1 : 0);
 		float sel = selected.update(isSelected ? 1 : 0);

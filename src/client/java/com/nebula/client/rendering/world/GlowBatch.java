@@ -2,6 +2,8 @@ package com.nebula.client.rendering.world;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -17,7 +19,7 @@ import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * Collects camera-relative quads for one glow pipeline and draws them in a single call.
@@ -35,7 +37,7 @@ public final class GlowBatch implements AutoCloseable {
 
 	public void begin(WorldFrame frame) {
 		this.frame = frame;
-		this.builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+		this.builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 		Quaternionfc camera = frame.cameraRotation();
 		camera.transform(1, 0, 0, right);
 		camera.transform(0, 1, 0, up);
@@ -89,19 +91,19 @@ public final class GlowBatch implements AutoCloseable {
 			if (mesh == null || f == null || f.target().getColorTextureView() == null) {
 				return;
 			}
-			GpuBuffer vertices = DefaultVertexFormat.POSITION_TEX_COLOR.uploadImmediateVertexBuffer(mesh.vertexBuffer());
-			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+			GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "Nebula glow vertices", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
+			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 			int indexCount = mesh.drawState().indexCount();
 			params.set(p0, p1, p2);
-			GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(f.view(), white, params, identity);
-			try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Nebula glow " + pipeline.getLocation().getPath(),
-				f.target().getColorTextureView(), OptionalInt.empty(), f.target().getDepthTextureView(), OptionalDouble.empty())) {
+			GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(f.view()), white, params, identity);
+			try (vertices; RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Nebula glow " + pipeline.getLocation().getPath(),
+				f.target().getColorTextureView(), Optional.empty(), f.target().getDepthTextureView(), OptionalDouble.empty())) {
 				pass.setPipeline(pipeline);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("DynamicTransforms", transform);
-				pass.setVertexBuffer(0, vertices);
+				pass.setVertexBuffer(0, vertices.slice());
 				pass.setIndexBuffer(indices.getBuffer(indexCount), indices.type());
-				pass.drawIndexed(0, 0, indexCount, 1);
+				pass.drawIndexed(0, 0, indexCount, 1, 0);
 			}
 		}
 	}

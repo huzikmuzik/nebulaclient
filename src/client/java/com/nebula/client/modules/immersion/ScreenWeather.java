@@ -9,7 +9,7 @@ import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 
@@ -54,7 +54,7 @@ public final class ScreenWeather extends Module {
         }
     }
 
-    public void render(GuiGraphics g) {
+    public void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null) {
@@ -125,7 +125,7 @@ public final class ScreenWeather extends Module {
         }
     }
 
-    private void renderHaze(GuiGraphics g, int w, int h, float dt, float k) {
+    private void renderHaze(GuiGraphicsExtractor g, int w, int h, float dt, float k) {
         float target = 0F;
         int color = hazeColor;
         if (Env.overworld) {

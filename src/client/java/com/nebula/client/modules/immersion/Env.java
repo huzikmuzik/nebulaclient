@@ -57,7 +57,7 @@ public final class Env {
         light = level.getMaxLocalRawBrightness(eye);
         sky = level.canSeeSky(eye);
 
-        long time = level.getDayTime() % 24000L;
+        long time = level.getOverworldClockTime() % 24000L;
         if (time < 0) {
             time += 24000L;
         }

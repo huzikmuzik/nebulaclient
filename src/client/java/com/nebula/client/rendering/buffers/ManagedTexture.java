@@ -2,9 +2,9 @@ package com.nebula.client.rendering.buffers;
 
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import org.jspecify.annotations.Nullable;
 
 /** An RGBA8 colour attachment that is (re)allocated lazily and only when its size actually changes. */
@@ -28,7 +28,7 @@ public final class ManagedTexture implements AutoCloseable {
 		close();
 		GpuDevice device = RenderSystem.getDevice();
 		int usage = GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST;
-		texture = device.createTexture(() -> "Nebula " + label, usage, TextureFormat.RGBA8, width, height, 1, 1);
+		texture = device.createTexture(() -> "Nebula " + label, usage, GpuFormat.RGBA8_UNORM, width, height, 1, 1);
 		view = device.createTextureView(texture);
 		this.width = width;
 		this.height = height;

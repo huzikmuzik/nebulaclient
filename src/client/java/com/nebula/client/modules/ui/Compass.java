@@ -14,7 +14,7 @@ import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 
 import java.util.Locale;
@@ -96,13 +96,13 @@ public final class Compass extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			Minecraft mc = Minecraft.getInstance();
 			float w = widthSetting();
 			float pxPerDeg = zoom.floatValue();
 			// The camera yaw gives the smoothest heading (it eases between ticks).
 			// Vanilla yaw: 0 faces south (+Z), 180 north. Compass bearing = yaw + 180.
-			int heading = preview ? 45 : Math.floorMod(Math.round(mc.gameRenderer.getMainCamera().yRot()) + 180, 360);
+			int heading = preview ? 45 : Math.floorMod(Math.round(mc.gameRenderer.mainCamera().yRot()) + 180, 360);
 			float half = w / 2;
 
 			Style.panel(g, t, x, y, w, H, Math.min(t.radius() + 2, 11), 1, ClientManager.get().modules().guiSettings.hudGlass.isOn());

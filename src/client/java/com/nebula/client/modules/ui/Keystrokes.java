@@ -15,7 +15,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -103,7 +103,7 @@ public final class Keystrokes extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			Minecraft mc = Minecraft.getInstance();
 			pollMouse();
 			boolean mouse = showMouse.isOn();
@@ -150,7 +150,7 @@ public final class Keystrokes extends Module {
 		}
 
 		/** One glass key: accent gradient + glow + spring scale when pressed. */
-		private void drawKey(GuiGraphics g, Theme t, float x, float y, float w, float h, String label, float pressed, NFont font) {
+		private void drawKey(GuiGraphicsExtractor g, Theme t, float x, float y, float w, float h, String label, float pressed, NFont font) {
 			boolean down = pressed > 0.5F;
 			float scaleK = 1 - 0.05F * pressed;
 			g.pose().pushMatrix();
@@ -170,7 +170,7 @@ public final class Keystrokes extends Module {
 			g.pose().popMatrix();
 		}
 
-		private void drawMouseKey(GuiGraphics g, Theme t, float x, float y, String label, float pressed, int clicks) {
+		private void drawMouseKey(GuiGraphicsExtractor g, Theme t, float x, float y, String label, float pressed, int clicks) {
 			drawKey(g, t, x, y, MOUSE_W, KEY, label, pressed, NFont.TEXT);
 			if (showCps.isOn()) {
 				String cps = clicks + " cps";
@@ -179,7 +179,7 @@ public final class Keystrokes extends Module {
 			}
 		}
 
-		private void drawBar(GuiGraphics g, Theme t, float x, float y, float w, float h, float pressed) {
+		private void drawBar(GuiGraphicsExtractor g, Theme t, float x, float y, float w, float h, float pressed) {
 			if (glow.isOn() && pressed > 0.02F) {
 				GlowRenderer.glow(g, x, y, w, h, 5, 7, t.accent(), 0.5F * pressed * t.glow());
 			}

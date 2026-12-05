@@ -16,7 +16,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Counts the hits you land in a row: every attack within the combo window raises the counter with
@@ -101,7 +101,7 @@ public final class ComboCounter extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			int combo = preview ? 7 : ComboCounter.this.combo;
 			shownCombo = combo;
 			float a = appear.update(combo >= 2 ? 1 : 0);

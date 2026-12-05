@@ -20,8 +20,8 @@ public final class ClickGuiModule extends Module {
 
 	public void open() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!(mc.screen instanceof ClickGui)) {
-			mc.setScreen(new ClickGui());
+		if (!(mc.gui.screen() instanceof ClickGui)) {
+			mc.gui.setScreen(new ClickGui());
 		}
 	}
 }

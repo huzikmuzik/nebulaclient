@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import org.joml.Matrix4fc;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -40,7 +41,7 @@ public final class SunTracker {
 			return;
 		}
 		// Exact vanilla sun direction (see celestial.fsh): angle = (fraction - 0.25) * 2pi.
-		float fraction = Math.floorMod(level.getDayTime(), 24000L) / 24000F;
+		float fraction = Math.floorMod(level.getOverworldClockTime(), 24000L) / 24000F;
 		float ang = (fraction - 0.25F) * Mth.TWO_PI;
 		dir.set(-Mth.sin(ang), Mth.cos(ang), 0);
 		moon = dir.y < -0.03F;
@@ -56,7 +57,7 @@ public final class SunTracker {
 		}
 
 		// Project a far point along the ray with the live projection matrix.
-		Matrix4fc proj = mc.gameRenderer.getProjectionMatrix(frame.partialTick());
+		Matrix4fc proj = mc.gameRenderer.mainCamera().getViewRotationProjectionMatrix(new Matrix4f());
 		proj.transform(clip.set(viewDir.x * 100, viewDir.y * 100, viewDir.z * 100, 1));
 		if (Math.abs(clip.w) < 1e-4F) {
 			return;

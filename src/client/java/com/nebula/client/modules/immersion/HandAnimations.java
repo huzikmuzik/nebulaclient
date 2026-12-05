@@ -58,7 +58,7 @@ public final class HandAnimations extends Module {
         }
         lastStack = now.copy();
 
-        if (inspect.isOn() && inspectKey.isBound() && mc.screen == null) {
+        if (inspect.isOn() && inspectKey.isBound() && mc.gui.screen() == null) {
             boolean down = GLFW.glfwGetKey(mc.getWindow().handle(), inspectKey.key()) == GLFW.GLFW_PRESS;
             if (down && !keyWasDown && !now.isEmpty()) {
                 inspectStart = System.nanoTime();

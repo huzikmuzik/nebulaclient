@@ -3,7 +3,7 @@ package com.nebula.client.rendering;
 import com.nebula.client.NebulaClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
@@ -42,11 +42,11 @@ public final class RenderUtils {
 		return Minecraft.getInstance().font;
 	}
 
-	public static void text(GuiGraphics g, String text, float x, float y, int color, NFont font) {
+	public static void text(GuiGraphicsExtractor g, String text, float x, float y, int color, NFont font) {
 		text(g, text, x, y, color, font, 1);
 	}
 
-	public static void text(GuiGraphics g, String text, float x, float y, int color, NFont font, float scale) {
+	public static void text(GuiGraphicsExtractor g, String text, float x, float y, int color, NFont font, float scale) {
 		float opacity = ShapeElement.globalOpacity();
 		if (opacity < 1) {
 			color = (Math.round((color >>> 24) * opacity) << 24) | (color & 0xFFFFFF);
@@ -59,11 +59,11 @@ public final class RenderUtils {
 		if (scale != 1) {
 			g.pose().scale(scale, scale);
 		}
-		g.drawString(font(), font.component(text), 0, 0, color, false);
+		g.text(font(), font.component(text), 0, 0, color, false);
 		g.pose().popMatrix();
 	}
 
-	public static void centered(GuiGraphics g, String text, float cx, float y, int color, NFont font, float scale) {
+	public static void centered(GuiGraphicsExtractor g, String text, float cx, float y, int color, NFont font, float scale) {
 		text(g, text, cx - width(text, font) * scale / 2, y, color, font, scale);
 	}
 
@@ -87,7 +87,7 @@ public final class RenderUtils {
 		return s + "…";
 	}
 
-	public static void scissor(GuiGraphics g, float x, float y, float w, float h) {
+	public static void scissor(GuiGraphicsExtractor g, float x, float y, float w, float h) {
 		g.enableScissor((int) Math.floor(x), (int) Math.floor(y), (int) Math.ceil(x + w), (int) Math.ceil(y + h));
 	}
 }

@@ -3,10 +3,10 @@ package com.nebula.client.rendering;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nebula.client.mixin.BufferBuilderAccessor;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
@@ -79,24 +79,18 @@ public final class ShapeElement implements GuiElementRenderState {
 	private void vertex(VertexConsumer consumer, float x, float y, int fill, int border) {
 		consumer.addVertexWith2DPose(pose, x, y).setColor(fill).setUv(x - cx, y - cy);
 		BufferBuilderAccessor builder = (BufferBuilderAccessor) consumer;
-		long rect = builder.nebula$beginElement(NebulaPipelines.RECT_DATA);
-		if (rect != -1L) {
-			MemoryUtil.memPutFloat(rect, halfW);
-			MemoryUtil.memPutFloat(rect + 4, halfH);
-			MemoryUtil.memPutFloat(rect + 8, radius);
-			MemoryUtil.memPutFloat(rect + 12, borderWidth);
-		}
-		long color = builder.nebula$beginElement(NebulaPipelines.BORDER_COLOR);
-		if (color != -1L) {
-			MemoryUtil.memPutInt(color, ARGB.toABGR(border));
-		}
-		long params = builder.nebula$beginElement(NebulaPipelines.SHAPE_PARAMS);
-		if (params != -1L) {
-			MemoryUtil.memPutFloat(params, softness);
-			MemoryUtil.memPutFloat(params + 4, intensity);
-			MemoryUtil.memPutFloat(params + 8, hollow);
-			MemoryUtil.memPutFloat(params + 12, opacity);
-		}
+		long vertex = builder.nebula$getVertexPointer();
+		long rect = vertex + NebulaPipelines.RECT_DATA.offset();
+		MemoryUtil.memPutFloat(rect, halfW);
+		MemoryUtil.memPutFloat(rect + 4, halfH);
+		MemoryUtil.memPutFloat(rect + 8, radius);
+		MemoryUtil.memPutFloat(rect + 12, borderWidth);
+		MemoryUtil.memPutInt(vertex + NebulaPipelines.BORDER_COLOR.offset(), ARGB.toABGR(border));
+		long params = vertex + NebulaPipelines.SHAPE_PARAMS.offset();
+		MemoryUtil.memPutFloat(params, softness);
+		MemoryUtil.memPutFloat(params + 4, intensity);
+		MemoryUtil.memPutFloat(params + 8, hollow);
+		MemoryUtil.memPutFloat(params + 12, opacity);
 	}
 
 	@Override
@@ -225,13 +219,15 @@ public final class ShapeElement implements GuiElementRenderState {
 			return this;
 		}
 
-		void submit(GuiGraphics graphics) {
+		void submit(GuiGraphicsExtractor graphics) {
 			if (w <= 0 || h <= 0) {
 				return;
 			}
-			ShapeElement element = new ShapeElement(this, new Matrix3x2f(graphics.pose()), graphics.scissorStack.peek());
+			GuiGraphicsExtractorAccess accessor = (GuiGraphicsExtractorAccess) (Object) graphics;
+			ScreenRectangle scissor = GuiScissorTracker.current(graphics);
+			ShapeElement element = new ShapeElement(this, new Matrix3x2f(graphics.pose()), scissor);
 			if (element.bounds != null) {
-				graphics.guiRenderState.submitGuiElement(element);
+				accessor.nebula$getGuiRenderState().addGuiElement(element);
 			}
 		}
 	}

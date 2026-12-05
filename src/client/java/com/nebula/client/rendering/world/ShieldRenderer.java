@@ -2,10 +2,10 @@ package com.nebula.client.rendering.world;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.IndexType;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.nebula.client.rendering.NebulaPipelines;
 import com.nebula.client.utilities.ColorUtil;
 import org.joml.Matrix4f;
@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * Draws one fresnel energy bubble around a player: real sphere geometry, additively blended and
@@ -43,14 +43,14 @@ public final class ShieldRenderer implements AutoCloseable {
 		scratch.set(view).translate(x, y, z).scale(sx, sy, sz);
 		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(scratch, color, params, identity);
 		CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-		try (RenderPass pass = encoder.createRenderPass(() -> "Nebula shield", target.getColorTextureView(), OptionalInt.empty(),
+		try (RenderPass pass = encoder.createRenderPass(() -> "Nebula shield", target.getColorTextureView(), Optional.empty(),
 				target.getDepthTextureView(), OptionalDouble.empty())) {
 			pass.setPipeline(NebulaPipelines.SHIELD);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("DynamicTransforms", transform);
-			pass.setVertexBuffer(0, sphere.vertices());
-			pass.setIndexBuffer(sphere.indices(), VertexFormat.IndexType.INT);
-			pass.drawIndexed(0, 0, sphere.indexCount(), 1);
+			pass.setVertexBuffer(0, sphere.vertices().slice());
+			pass.setIndexBuffer(sphere.indices(), IndexType.INT);
+			pass.drawIndexed(0, 0, sphere.indexCount(), 1, 0);
 		}
 	}
 

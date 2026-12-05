@@ -8,7 +8,7 @@ import com.nebula.client.rendering.GlowRenderer;
 import com.nebula.client.rendering.Gradient;
 import com.nebula.client.rendering.RoundedRenderer;
 import com.nebula.client.utilities.ColorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Shared visual vocabulary for every Nebula surface, so components stay consistent. */
 public final class Style {
@@ -16,7 +16,7 @@ public final class Style {
 	}
 
 	/** Shadowed panel: liquid glass when blur is enabled, otherwise a translucent tinted card. */
-	public static void panel(GuiGraphics g, Theme t, float x, float y, float w, float h, float radius, float alpha, boolean glassAllowed) {
+	public static void panel(GuiGraphicsExtractor g, Theme t, float x, float y, float w, float h, float radius, float alpha, boolean glassAllowed) {
 		if (alpha <= 0.01F) {
 			return;
 		}
@@ -35,7 +35,7 @@ public final class Style {
 	}
 
 	/** Accent pill with a soft glow, used for selection and active states. */
-	public static void accentPill(GuiGraphics g, Theme t, float x, float y, float w, float h, float radius, float alpha) {
+	public static void accentPill(GuiGraphicsExtractor g, Theme t, float x, float y, float w, float h, float radius, float alpha) {
 		if (alpha <= 0.01F) {
 			return;
 		}
@@ -44,7 +44,7 @@ public final class Style {
 	}
 
 	/** Frosted inner layer for surfaces sitting on top of the main glass window. */
-	public static void innerGlass(GuiGraphics g, Theme t, float x, float y, float w, float h, float radius, int tint, float alpha) {
+	public static void innerGlass(GuiGraphicsExtractor g, Theme t, float x, float y, float w, float h, float radius, int tint, float alpha) {
 		if (alpha <= 0.01F) {
 			return;
 		}
@@ -58,7 +58,7 @@ public final class Style {
 	}
 
 	/** Frosted card with a hairline border and a specular gloss catching the top edge. */
-	public static void card(GuiGraphics g, Theme t, float x, float y, float w, float h, float radius, int fill, int border, float alpha) {
+	public static void card(GuiGraphicsExtractor g, Theme t, float x, float y, float w, float h, float radius, int fill, int border, float alpha) {
 		if (alpha <= 0.01F) {
 			return;
 		}

@@ -15,7 +15,7 @@ public class KeyboardHandlerMixin {
 	@Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
 	private void nebula$onKey(long window, int action, KeyEvent event, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
-		if (action == GLFW.GLFW_PRESS && window == mc.getWindow().handle() && mc.screen == null && ClientManager.isReady()) {
+		if (action == GLFW.GLFW_PRESS && window == mc.getWindow().handle() && mc.gui.screen() == null && ClientManager.isReady()) {
 			// Consume the press that opened a screen, otherwise vanilla forwards it to that screen and it closes again.
 			if (ClientManager.get().modules().onKeyPressed(event.key())) {
 				ci.cancel();

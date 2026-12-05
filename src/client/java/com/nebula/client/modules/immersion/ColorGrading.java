@@ -6,7 +6,7 @@ import com.nebula.client.rendering.ScreenFx;
 import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.ModeSetting;
 import com.nebula.client.settings.NumberSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /** Screen-space colour grading by time of day, dimension and biome, with smooth transitions. */
@@ -103,7 +103,7 @@ public final class ColorGrading extends Module {
         return 0xFF000000 | ir << 16 | ig << 8 | ib;
     }
 
-    public void render(GuiGraphics g) {
+    public void render(GuiGraphicsExtractor g) {
         long now = System.nanoTime();
         float dt = last == 0 ? 1F : Mth.clamp((now - last) / 1.0E9F, 0F, 0.2F);
         last = now;

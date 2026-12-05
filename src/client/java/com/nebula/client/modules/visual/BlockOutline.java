@@ -72,7 +72,7 @@ public final class BlockOutline extends Module implements WorldRenderable {
 		}
 		shownColor = ColorUtil.mix(shownColor, targetColor, k);
 		alpha += ((visible ? 1 : 0) - alpha) * (1 - (float) Math.exp(-14 * dt));
-		if (alpha < 0.01F || mc.options.hideGui) {
+		if (alpha < 0.01F || mc.gui.hud.isHidden()) {
 			return;
 		}
 		batch.begin(f);

@@ -45,7 +45,7 @@ public final class CustomSky extends Module implements WorldRenderable {
 			return false;
 		}
 		var level = Minecraft.getInstance().level;
-		return !visibility.is("Night only") || SkyPass.nightFactor(level.getDayTime()) > 0.5F;
+		return !visibility.is("Night only") || SkyPass.nightFactor(level.getOverworldClockTime()) > 0.5F;
 	}
 
 	private final Vector4f modulator = new Vector4f();
@@ -80,7 +80,7 @@ public final class CustomSky extends Module implements WorldRenderable {
 		if (!hasSky()) {
 			return;
 		}
-		float vis = visibility.is("Night only") ? SkyPass.nightFactor(level.getDayTime()) : 1;
+		float vis = visibility.is("Night only") ? SkyPass.nightFactor(level.getOverworldClockTime()) : 1;
 		float alpha = opacity.floatValue() * vis;
 		if (alpha < 0.01F) {
 			return;

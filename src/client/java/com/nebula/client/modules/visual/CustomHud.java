@@ -17,7 +17,7 @@ import com.nebula.client.settings.NumberSetting;
 import com.nebula.client.utilities.Animation;
 import com.nebula.client.utilities.ColorUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public final class CustomHud extends Module {
 
 	public CustomHud() {
 		super("custom_hud", "Custom HUD", "Watermark, info panel and module list", Category.INTERFACE, true, false);
-		add(new ActionSetting("Edit layout", "Drag HUD elements to reposition them", () -> Minecraft.getInstance().setScreen(new HudEditorScreen(Minecraft.getInstance().screen))));
+		add(new ActionSetting("Edit layout", "Drag HUD elements to reposition them", () -> Minecraft.getInstance().gui.setScreen(new HudEditorScreen(Minecraft.getInstance().gui.screen()))));
 		elements.add(new Watermark());
 		elements.add(new Info());
 		elements.add(new ModuleList());
@@ -78,7 +78,7 @@ public final class CustomHud extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);
 			g.pose().scale(s(), s());
@@ -144,7 +144,7 @@ public final class CustomHud extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			float w = width() / s();
 			float h = height() / s();
 			g.pose().pushMatrix();
@@ -210,7 +210,7 @@ public final class CustomHud extends Module {
 		}
 
 		@Override
-		public void render(GuiGraphics g, Theme t, float x, float y, boolean preview) {
+		public void render(GuiGraphicsExtractor g, Theme t, float x, float y, boolean preview) {
 			collect(preview);
 			boolean right = anchoredRight();
 			float totalW = width() / s();

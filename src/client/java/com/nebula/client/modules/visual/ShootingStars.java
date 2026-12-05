@@ -95,7 +95,7 @@ public final class ShootingStars extends Module implements WorldRenderable {
 		if (p == null || level == null || !level.dimensionType().hasSkyLight()) {
 			return;
 		}
-		if (trigger.is("Night") && SkyPass.nightFactor(level.getDayTime()) < 0.5F) {
+		if (trigger.is("Night") && SkyPass.nightFactor(level.getOverworldClockTime()) < 0.5F) {
 			return;
 		}
 		float now = f.seconds();

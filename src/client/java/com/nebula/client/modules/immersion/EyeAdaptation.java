@@ -7,7 +7,7 @@ import com.nebula.client.rendering.effects.ImmersionPost;
 import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 
@@ -43,7 +43,7 @@ public final class EyeAdaptation extends Module {
         return Math.max(sky, Env.blockLight / 15F);
     }
 
-    public void render(GuiGraphics g) {
+    public void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         long now = System.nanoTime();
         float dt = last == 0 ? 0.016F : Mth.clamp((now - last) / 1.0E9F, 0F, 0.2F);
@@ -91,7 +91,7 @@ public final class EyeAdaptation extends Module {
         }
     }
 
-    private void renderCaustics(GuiGraphics g, int w, int h, float amount) {
+    private void renderCaustics(GuiGraphicsExtractor g, int w, int h, float amount) {
         if (!causticsInit) {
             java.util.Random r = new java.util.Random(42);
             for (int i = 0; i < cx.length; i++) {

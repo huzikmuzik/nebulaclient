@@ -7,7 +7,7 @@ import com.nebula.client.rendering.effects.ImmersionPost;
 import com.nebula.client.settings.BoolSetting;
 import com.nebula.client.settings.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +33,7 @@ public final class LightFx extends Module {
         }
     }
 
-    public void render(GuiGraphics g) {
+    public void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || !Env.overworld || Env.underwater || (!godRays.isOn() && !sunGlare.isOn())) {

@@ -70,7 +70,7 @@ public final class CsKnives extends Module {
 		}
 		lastStack = now.copy();
 
-		if (inspect.isOn() && inspectKey.isBound() && mc.screen == null && !now.isEmpty() && isKnifeLike(now)) {
+		if (inspect.isOn() && inspectKey.isBound() && mc.gui.screen() == null && !now.isEmpty() && isKnifeLike(now)) {
 			boolean down = GLFW.glfwGetKey(mc.getWindow().handle(), inspectKey.key()) == GLFW.GLFW_PRESS;
 			if (down && !keyWasDown) {
 				inspectStart = System.nanoTime();
