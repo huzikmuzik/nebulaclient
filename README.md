@@ -1,6 +1,8 @@
-# NEBULA Client — Minecraft 1.21.11 (Fabric)
+# NEBULA Client — Minecraft 26.2 (Fabric)
 
-Client visuel « premium dark / liquid glass » pour Minecraft **1.21.11** sous **Fabric**, avec un moteur de rendu GPU dédié à l'interface (SDF, flou gaussien, verre), de vraies orbes 3D émissives avec bloom autour du joueur, des traînées de mouvement, un HUD déplaçable et un ClickGUI complet.
+Client visuel « premium dark / liquid glass » pour Minecraft **26.2** sous **Fabric**, avec un moteur de rendu GPU dédié à l'interface (SDF, flou gaussien, verre), de vraies orbes 3D émissives avec bloom autour du joueur, des traînées de mouvement, un HUD déplaçable et un ClickGUI complet.
+
+Les captures ci-dessous montrent l'apparence de référence avant le port 26.2 ; elles ne valident pas visuellement cette version.
 
 ![ClickGUI](docs/screenshots/clickgui-settings.png)
 
@@ -24,9 +26,9 @@ Toutes les captures proviennent du vrai client lancé dans cet environnement (Xv
 
 ## Installation
 
-1. Installer **Fabric Loader ≥ 0.20.1** pour Minecraft **1.21.11**.
-2. Mettre **Fabric API** (0.141.x+1.21.11) dans `.minecraft/mods`.
-3. Copier `nebula-1.0.0.jar` dans `.minecraft/mods`.
+1. Installer **Fabric Loader ≥ 0.19.3** pour Minecraft **26.2**.
+2. Mettre **Fabric API 0.161.0+26.2** dans `.minecraft/mods`.
+3. Copier `nebula-1.3.0.jar` dans `.minecraft/mods`.
 4. Lancer le jeu, entrer dans un monde, appuyer sur **Shift droit** pour ouvrir le ClickGUI.
 
 Le mod est purement client (`"environment": "client"`), il ne touche à rien côté serveur.
@@ -34,13 +36,15 @@ Le mod est purement client (`"environment": "client"`), il ne touche à rien cô
 ### Compiler depuis les sources
 
 ```bash
-# Gradle doit tourner sous Java 25 (exigence de Loom 1.19) ; le mod est compilé pour Java 21.
+# Gradle et le client doivent tourner sous Java 25.
 export JAVA_HOME=/chemin/vers/jdk-25
-./gradlew build          # -> build/libs/nebula-1.0.0.jar
+./gradlew build          # -> build/libs/nebula-1.3.0.jar
 ./gradlew runClient      # client de développement
 ```
 
-Le projet a été généré avec le générateur officiel Fabric (archive `nebula-template-1.21.11.zip` fournie, premier commit = template intact) puis vérifié : Minecraft 1.21.11, Loader 0.20.1, Fabric API 0.141.6+1.21.11, Loom 1.19-SNAPSHOT, Gradle 9.8.2, mappings officiels Mojang. Seule modification de configuration : `org.gradle.jvmargs=-Xmx3G` (la décompilation des sources manquait de mémoire avec 1G). Log de compilation : [`docs/build-log.txt`](docs/build-log.txt).
+Le port est configuré pour Minecraft 26.2, Fabric Loader 0.19.3, Fabric API 0.161.0+26.2, Loom 1.18.2 et Java 25. `./gradlew build` réussit et produit `build/libs/nebula-1.3.0.jar`.
+
+> **État du port :** le client 26.2 a atteint une partie en OpenGL avant la dernière correction du renderer SDF ; les visuels n'ont pas été revérifiés après cette correction. Les anciens chemins d'assets en majuscules restent à corriger. Quelques modules encore en développement sont conservés dans les sources, mais non enregistrés dans le client. Voir [`PORT_STATUS.md`](PORT_STATUS.md).
 
 ## Utilisation
 
@@ -107,7 +111,8 @@ com.nebula.client
 │   ├── panels/     SidebarPanel, ModuleListPanel, SettingsPanel
 │   ├── hud/        HudElement, HudManager
 │   └── themes/     Theme, ThemePresets
-├── mixin/       BufferBuilderAccessor, GuiRendererMixin, KeyboardHandlerMixin
+├── mixin/       BufferBuilderAccessor, CameraMixin, GuiGraphicsExtractorMixin,
+│               GuiRendererMixin, KeyboardHandlerMixin
 └── utilities/   Animation, ColorUtil
 shaders : assets/nebula/shaders/{core,post,include}
 ```
@@ -116,9 +121,9 @@ Pas de bus d'événements maison : les événements Fabric (tick, rendu monde, H
 
 ### Choix importants
 
-**Interface rendue dans le pipeline GUI différé de 1.21.11.** Depuis 1.21.6, `GuiGraphics` n'appelle plus OpenGL : il enregistre des éléments dans un `GuiRenderState` qui les trie en couches puis les dessine. Nebula soumet ses formes comme de vrais `GuiElementRenderState` (`ShapeElement`) : elles sont donc empilées, découpées (scissor) et ordonnées avec le texte vanilla exactement comme des widgets natifs, sans aucun appel GL direct ni API obsolète.
+**Interface rendue dans le pipeline GUI différé de 26.2.** `GuiGraphicsExtractor` enregistre les éléments dans un `GuiRenderState`, qui les trie en couches puis les dessine. Nebula soumet ses formes comme de vrais `GuiElementRenderState` (`ShapeElement`) : elles sont empilées, découpées (scissor) et ordonnées avec le texte vanilla comme des widgets natifs, sans appel OpenGL direct depuis l'interface.
 
-**Paramètres SDF portés par les sommets.** Le renderer GUI regroupe tous les éléments d'un même pipeline en un seul draw call et n'expose pas d'uniform par élément. Un format de sommet dédié ajoute trois attributs (`RectData` = demi-taille/rayon/bordure, `BorderColor`, `ShapeParams` = flou/intensité/creux/opacité), écrits via un accesseur mixin sur `BufferBuilder`. Des centaines de formes différentes partagent ainsi un seul draw call. Les identifiants d'attributs sont pris dans les emplacements libres les plus hauts pour ne pas entrer en conflit avec d'autres mods.
+**Paramètres SDF portés par les sommets.** Le renderer GUI regroupe les éléments d'un même pipeline en un seul draw call et n'expose pas d'uniform par élément. Un format de sommet dédié ajoute trois attributs (`RectData` = demi-taille/rayon/bordure, `BorderColor`, `ShapeParams` = flou/intensité/creux/opacité). Ils sont écrits via un accesseur mixin sur `BufferBuilder`, à l'offset déclaré par chaque `VertexFormatElement` ; les formes partagent ainsi un draw call sans dépendre de l'indice de l'attribut personnalisé.
 
 **Moteur de formes (shaders `shape`, `glass`, `sdf.glsl`).**
 - Rectangles arrondis par distance signée exacte ; anti-aliasing calculé avec `fwidth` → un pixel d'AA net quelle que soit l'échelle GUI.
@@ -147,9 +152,9 @@ Pas de bus d'événements maison : les événements Fabric (tick, rendu monde, H
 
 **Performance.** Pas d'allocation de tampons GPU par image (textures/buffers persistants, réalloués seulement au redimensionnement) ; maillage de la sphère statique ; données d'orbes et historique de traînée préalloués ; un seul draw call pour toutes les formes d'un même pipeline ; flou à ¼ de résolution exécuté uniquement si nécessaire. Restent des petites allocations par image inhérentes à l'API GUI (un objet d'état par forme, comme les widgets vanilla).
 
-### Fonctionnalités terminées et testées (dans le vrai client)
+### Vérifications historiques sur Minecraft 1.21.11
 
-Testé en lançant Minecraft 1.21.11 + Fabric API dans cet environnement (Xvfb, Mesa llvmpipe OpenGL 4.5), avec de vraies entrées clavier/souris (xdotool), captures d'écran et lecture des logs :
+Les tests ci-dessous ont été effectués avant le port 26.2, en lançant Minecraft 1.21.11 + Fabric API dans cet environnement (Xvfb, Mesa llvmpipe OpenGL 4.5), avec de vraies entrées clavier/souris, captures d'écran et lecture des logs. Ils décrivent l'ancienne version et ne constituent pas une validation du port actuel :
 
 - Compilation Gradle (sans avertissement) et chargement du mod ; initialisation des 9 modules.
 - Compilation des shaders : le client vérifie et journalise `GPU pipelines compiled: 9/9`.
@@ -242,7 +247,7 @@ Quatre modules de la catégorie Visual, rendus via `GlowBatch` avec trois nouvea
 Limites :
 - Le contour utilise le glow vanilla : visible à travers les murs, épaisseur fixe, pas de fade selon la distance.
 - Les points d'ancrage et les afterimages viennent d'un squelette approximatif recalculé à partir des formules d'animation vanilla. Les afterimages sont des silhouettes d'énergie, pas des copies du modèle.
-- Pas encore faits : shell additif, rim light fresnel (il faut s'accrocher au pipeline de rendu des entités de 1.21.11), vraie lumière dynamique, reflets.
+- Pas encore faits : shell additif, rim light fresnel (il faut s'accrocher au pipeline de rendu des entités), vraie lumière dynamique, reflets.
 - Vanilla n'a pas de double saut : l'onde de choc se déclenche seulement à l'atterrissage.
 - Le code compile (`gradlew build` OK) mais n'a pas été testé en jeu dans cet environnement.
 
@@ -276,6 +281,6 @@ Rubans-comètes derrière flèches, tridents, boules de neige, potions et boules
 
 ### Vérifications
 
-- `gradlew build` OK (Loom 1.19.4), jar `nebula-1.0.0.jar` produit avec le shader et les deux modules.
-- `sky_celestial.fsh` validé par compilation GLSL (WebGL2 / SwiftShader) et prévisualisé hors jeu en quatre ambiances (Golden Hour, Noon, nuit, Blood Moon) ; deux défauts corrigés à ce stade (traînées radiales, étoiles trop basses).
-- Pas de partie testée ici : les pipelines sont compilés au premier rendu et un échec est signalé dans le log (`[Nebula] Shader pipeline ... failed to compile`).
+- Port 26.2 : `gradlew build` réussit sous Java 25 (Loom 1.18.2), jar `nebula-1.3.0.jar`.
+- `sky_celestial.fsh` avait été validé par compilation GLSL (WebGL2 / SwiftShader) et prévisualisé hors jeu ; cette prévisualisation précède le port 26.2.
+- Le rendu visuel des shaders et des effets n'a pas été revérifié après la dernière correction du port ; voir [`PORT_STATUS.md`](PORT_STATUS.md).
