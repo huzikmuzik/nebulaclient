@@ -1,5 +1,10 @@
 # NEBULA Client — Minecraft 26.2 (Fabric)
 
+website:
+https://nebulaclient.cc
+
+
+
 Client visuel « premium dark / liquid glass » pour Minecraft **26.2** sous **Fabric**, avec un moteur de rendu GPU dédié à l'interface (SDF, flou gaussien, verre), de vraies orbes 3D émissives avec bloom autour du joueur, des traînées de mouvement, un HUD déplaçable et un ClickGUI complet.
 
 Les captures ci-dessous montrent l'apparence de référence avant le port 26.2 ; elles ne valident pas visuellement cette version.
